@@ -1,0 +1,153 @@
+:root {
+      --bg-obsidian: #090b0f;
+      --bg-carbon: #0f131b;
+      --bg-steel: #151b26;
+      --gold-primary: #eab308;
+      --gold-bright: #facc15;
+      --gold-dim: rgba(234, 179, 8, 0.22);
+      --border-tactical: rgba(234, 179, 8, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-obsidian);
+      color: #f8fafc;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    .font-tactical {
+      font-family: 'Chakra Petch', 'Inter', sans-serif;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    .tactical-panel {
+      background: linear-gradient(160deg, rgba(21, 27, 38, 0.94), rgba(11, 14, 21, 0.96));
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(250, 204, 21, 0.12);
+    }
+
+    .tactical-gold-border {
+      border-color: rgba(234, 179, 8, 0.42);
+      box-shadow: 0 0 24px rgba(234, 179, 8, 0.12), inset 0 1px 0 rgba(250, 204, 21, 0.18);
+    }
+
+    .tactical-btn {
+      transition: transform 110ms ease, background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.65);
+    }
+
+    .tactical-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: rgba(250, 204, 21, 0.7);
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.72), 0 0 18px rgba(234, 179, 8, 0.2);
+    }
+
+    .tactical-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.75);
+    }
+
+    .tactical-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .menu-nav-btn {
+      position: relative;
+      background: linear-gradient(90deg, rgba(21, 27, 38, 0.95) 0%, rgba(15, 19, 27, 0.92) 100%);
+      border: 1px solid rgba(234, 179, 8, 0.32);
+      border-left: 4px solid #eab308;
+      transition: all 140ms ease;
+    }
+
+    .menu-nav-btn:hover {
+      transform: translateX(-4px);
+      border-color: #facc15;
+      border-left-width: 6px;
+      background: linear-gradient(90deg, rgba(234, 179, 8, 0.18) 0%, rgba(21, 27, 38, 0.96) 100%);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6), 0 0 22px rgba(234, 179, 8, 0.18);
+    }
+
+    .subtle-grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(234, 179, 8, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(234, 179, 8, 0.04) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(9, 11, 15, 0.65);
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(234, 179, 8, 0.35);
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(250, 204, 21, 0.65);
+    }
+
+    .roster-box {
+      position: relative;
+      width: 112px;
+      height: 28px;
+      flex: 0 0 112px;
+      overflow: hidden;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 6px;
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .roster-box-name {
+      display: block;
+      width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    .roster-dead-x {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1;
+      color: #ffffff;
+      background: rgba(15, 23, 42, 0.72);
+      text-shadow: 0 0 6px #000000;
+      pointer-events: none;
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }

@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>YUMMYSTUFF'S SIEGE V3 // Tactical 5v5 Shooter</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+<canvas id="gameCanvas"></canvas>
+
+  <!-- Toast Alert Banner -->
+  <div id="toastContainer" class="pointer-events-none fixed top-4 left-1/2 -translate-x-1/2 z-[80] transition-all duration-200 opacity-0 -translate-y-2 max-w-[92vw]">
+    <div id="toastBox" class="tactical-panel tactical-gold-border rounded-xl px-4 py-2.5 flex items-center gap-2.5 text-xs sm:text-sm font-medium">
+      <span id="toastDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>
+      <span id="toastMessage">Ready</span>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN MENU OVERLAY                                                     -->
+  <!-- ===================================================================== -->
+  <div id="mainMenuScreen" class="fixed inset-0 z-30 subtle-grid-bg flex flex-col justify-between p-3 sm:p-6 overflow-y-auto bg-gradient-to-br from-[#090b0f]/92 via-[#0d1118]/90 to-[#090b0f]/95">
+    <header class="w-full max-w-7xl mx-auto flex flex-wrap items-start justify-between gap-3">
+      <div class="tactical-panel tactical-gold-border rounded-2xl px-4 py-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-400/60 flex items-center justify-center text-amber-400 font-tactical font-bold text-base">
+            YS
+          </div>
+          <div>
+            <h1 class="font-tactical text-lg sm:text-2xl font-bold tracking-wider text-amber-400 leading-none">
+              YUMMYSTUFF'S SIEGE
+            </h1>
+            <div class="flex items-center gap-2 mt-1">
+              <span id="backendBadgeDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+              <span id="backendBadgeText" class="text-[11px] font-mono-code text-slate-300">LOCAL SIEGE MODE (OFFLINE/BOT READY)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnTopFriends" type="button" class="tactical-btn tactical-panel rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-slate-100 flex items-center gap-1.5">
+          <span>Friends</span>
+          <span id="friendBadgeCount" class="hidden px-1.5 py-0.2 rounded-full bg-amber-500 text-slate-950 font-mono-code text-[10px] font-bold">0</span>
+        </button>
+        <button id="btnTopChat" type="button" class="tactical-btn tactical-panel rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-slate-100">
+          Chat
+        </button>
+        <button id="btnTopSettings" type="button" class="tactical-btn tactical-panel rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-slate-100">
+          Settings
+        </button>
+        <button id="btnTopBackend" type="button" class="tactical-btn tactical-panel rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-amber-300">
+          SQL / Edge Fn
+        </button>
+        <button id="btnTopProfile" type="button" class="tactical-btn bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/60 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold text-amber-300">
+          <span id="topAuthLabel">Sign In / Account</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="w-full max-w-7xl mx-auto my-auto py-4 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+      <section class="lg:col-span-6 flex flex-col items-center lg:items-start">
+        <div class="w-full max-w-md tactical-panel tactical-gold-border rounded-3xl p-5 flex flex-col items-center">
+          <div class="w-full flex items-center justify-between text-[11px] font-mono-code text-slate-400 mb-2">
+            <span id="previewTeamTag" class="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-400/30 text-amber-300 font-bold">GOV FORCES</span>
+            <span id="previewOpClass">SCOUT &bull; 75 HP</span>
+          </div>
+
+          <canvas id="operatorPreviewCanvas" width="240" height="220" class="w-56 h-52 cursor-grab active:cursor-grabbing my-1"></canvas>
+          <div class="text-[11px] font-mono-code text-slate-500 mb-3">Drag operator to rotate &bull; Click to toggle Gov Forces / Insurgents</div>
+
+          <div class="w-full bg-[#0b0e14]/90 border border-slate-800 rounded-2xl p-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div id="menuUsername" class="font-tactical text-lg font-bold text-white truncate">Rookie_Siege</div>
+                <div class="text-xs font-mono-code text-amber-400">LVL <span id="menuLevel">1</span> &bull; <span id="menuXpText">0 / 250 XP</span></div>
+              </div>
+              <div class="text-right shrink-0 bg-amber-500/10 border border-amber-400/40 rounded-xl px-3 py-1.5">
+                <div class="text-[10px] font-mono-code uppercase text-amber-300/80">Siege Coins</div>
+                <div id="menuCoins" class="font-mono-code text-base font-extrabold text-amber-300">500</div>
+              </div>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-900 overflow-hidden mt-2.5 border border-slate-800">
+              <div id="menuXpBar" class="h-full bg-gradient-to-r from-amber-500 to-yellow-300 transition-all duration-300" style="width: 15%"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lg:col-span-6 flex flex-col gap-3.5 w-full max-w-lg lg:ml-auto">
+        <div class="text-xs font-mono-code uppercase tracking-widest text-amber-400/80 px-1">
+          Tactical Command Deck
+        </div>
+
+        <button id="btnMenuGame" type="button" class="menu-nav-btn rounded-2xl p-4 sm:p-5 text-left flex items-center justify-between">
+          <div>
+            <div class="font-tactical text-xl sm:text-2xl font-bold text-white tracking-wide">1. GAME</div>
+            <div class="text-xs sm:text-sm text-slate-400 mt-0.5">Public 5v5 Matchmaking &bull; Practice (Gun Range &amp; Bot Match)</div>
+          </div>
+          <span class="text-amber-400 font-mono-code text-lg font-bold">&rsaquo;</span>
+        </button>
+
+        <button id="btnMenuLocker" type="button" class="menu-nav-btn rounded-2xl p-4 sm:p-5 text-left flex items-center justify-between">
+          <div>
+            <div class="font-tactical text-xl sm:text-2xl font-bold text-white tracking-wide">2. LOCKER</div>
+            <div class="text-xs sm:text-sm text-slate-400 mt-0.5">Gov Forces &amp; Insurgents Loadouts, Weapons, Gadgets &amp; Outfits</div>
+          </div>
+          <span class="text-amber-400 font-mono-code text-lg font-bold">&rsaquo;</span>
+        </button>
+
+        <button id="btnMenuShop" type="button" class="menu-nav-btn rounded-2xl p-4 sm:p-5 text-left flex items-center justify-between">
+          <div>
+            <div class="font-tactical text-xl sm:text-2xl font-bold text-white tracking-wide">3. SHOP</div>
+            <div class="text-xs sm:text-sm text-slate-400 mt-0.5">Unlock Operators, Weapons &amp; Outfits with Siege Coins</div>
+          </div>
+          <span class="text-amber-400 font-mono-code text-lg font-bold">&rsaquo;</span>
+        </button>
+      </section>
+    </main>
+
+    <footer class="w-full max-w-7xl mx-auto">
+      <div class="tactical-panel rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-code text-slate-300">
+        <div>GOV FORCES: <span id="footerAtkSummary" class="text-amber-300">Scout / SCAR AR / Flash</span></div>
+        <div>INSURGENTS: <span id="footerDefSummary" class="text-sky-300">Gorilla / P90 SMG / Tripwire</span></div>
+        <div class="text-slate-400">2-Story House &bull; Sites A (Kitchen) &amp; B (Home Office)</div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- GAME MODE SELECTOR MODAL                                              -->
+  <!-- ===================================================================== -->
+  <div id="gameSelectModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
+    <div class="w-full max-w-3xl tactical-panel tactical-gold-border rounded-3xl p-5 sm:p-7 my-auto">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+        <div>
+          <h2 class="font-tactical text-2xl font-bold text-amber-400">SELECT DEPLOYMENT MODE</h2>
+          <p class="text-xs sm:text-sm text-slate-400">Public 5v5 can create/use an account seamlessly; Practice (Gun Range &amp; Bot Match) also works immediately.</p>
+        </div>
+        <button id="btnCloseGameSelect" type="button" class="tactical-btn bg-slate-800 rounded-xl px-3.5 py-2 text-xs font-bold text-slate-200">
+          Back
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5">
+        <div class="bg-[#0b0e14]/90 border border-amber-400/35 rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="inline-block px-2.5 py-0.5 rounded bg-amber-500/15 text-amber-300 font-mono-code text-[11px] font-bold mb-2">
+              5V5 COMPETITIVE &bull; PUBLIC QUEUE
+            </div>
+            <h3 class="font-tactical text-xl font-bold text-white">Public Match</h3>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+              10-player lobby (5 Gov Forces vs 5 Insurgents), 60s queue with vote-to-extend (+60s at &le;30s), bot fill scaled to median human level, first to 3 round wins, Attack/Defense swap every 2 rounds.
+            </p>
+          </div>
+          <button id="btnStartPublicQueue" type="button" class="tactical-btn mt-4 w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold rounded-xl py-3 text-sm">
+            Enter 5v5 Queue
+          </button>
+        </div>
+
+        <div class="bg-[#0b0e14]/90 border border-slate-700/80 rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="inline-block px-2.5 py-0.5 rounded bg-sky-500/15 text-sky-300 font-mono-code text-[11px] font-bold mb-2">
+              NO ACCOUNT NEEDED &bull; INSTANT PLAY
+            </div>
+            <h3 class="font-tactical text-xl font-bold text-white">Practice Modes</h3>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+              Test weapons, recoil, reloading, wall/window vaults, and gadgets in the Gun Range, or play a full objective match against A* pathfinding AI bots.
+            </p>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 mt-4">
+            <button id="btnStartGunRange" type="button" class="tactical-btn bg-slate-800 hover:bg-slate-700 border border-sky-400/40 text-sky-300 font-bold rounded-xl py-3 text-xs sm:text-sm">
+              Gun Range
+            </button>
+            <button id="btnStartBotMatch" type="button" class="tactical-btn bg-slate-800 hover:bg-slate-700 border border-amber-400/40 text-amber-300 font-bold rounded-xl py-3 text-xs sm:text-sm">
+              Bot Match
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- PUBLIC 5V5 MATCHMAKING LOBBY OVERLAY                                  -->
+  <!-- ===================================================================== -->
+  <div id="matchmakingModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md overflow-y-auto">
+    <div class="w-full max-w-5xl tactical-panel tactical-gold-border rounded-3xl p-4 sm:p-6 my-auto max-h-[94vh] overflow-y-auto custom-scroll">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-800">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono-code text-xs font-bold">PUBLIC 5V5 LOBBY</span>
+            <span id="mmRoomCodeBadge" class="font-mono-code text-xs text-slate-400">ROOM: SIEGE01</span>
+          </div>
+          <h2 class="font-tactical text-2xl font-bold text-white mt-1">
+            Queue Timer: <span id="mmTimerDisplay" class="text-amber-400 font-mono-code">60s</span>
+          </h2>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btnMmVoteExtend" type="button" disabled class="tactical-btn bg-slate-800 border border-amber-400/40 text-amber-300 rounded-xl px-3.5 py-2 text-xs font-bold">
+            Vote +60s (<span id="mmVoteCount">0/0</span>)
+          </button>
+          <button id="btnMmLaunchNow" type="button" class="tactical-btn bg-amber-500/20 border border-amber-400/50 text-amber-200 rounded-xl px-3.5 py-2 text-xs font-bold">
+            Fill Bots &amp; Start
+          </button>
+          <button id="btnMmLeaveQueue" type="button" class="tactical-btn bg-rose-950/80 border border-rose-500/40 text-rose-200 rounded-xl px-3.5 py-2 text-xs font-bold">
+            Leave Queue
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 mt-4">
+        <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="bg-[#0b0e14]/90 border border-amber-500/30 rounded-2xl p-3.5">
+            <div class="text-xs font-mono-code font-bold text-amber-400 mb-2">GOV FORCES (5 MAX)</div>
+            <div id="mmAtkSlots" class="space-y-1.5 text-xs font-mono-code"></div>
+          </div>
+          <div class="bg-[#0b0e14]/90 border border-sky-500/30 rounded-2xl p-3.5">
+            <div class="text-xs font-mono-code font-bold text-sky-400 mb-2">INSURGENTS (5 MAX)</div>
+            <div id="mmDefSlots" class="space-y-1.5 text-xs font-mono-code"></div>
+          </div>
+          <div class="sm:col-span-2 bg-[#0b0e14]/70 border border-slate-800 rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between text-xs font-mono-code text-slate-400">
+            <span>Population: <strong id="mmPopText" class="text-white">1 / 10</strong></span>
+            <span>Median Human Level: <strong id="mmMedianLvl" class="text-amber-300">1</strong></span>
+            <span id="mmExtendHint" class="text-slate-500">Vote unlocks at &le;30s</span>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-[#0b0e14]/90 border border-slate-800 rounded-2xl p-3.5 flex flex-col h-72">
+          <div class="text-xs font-mono-code font-bold text-slate-300 pb-2 border-b border-slate-800">LOBBY COMMS</div>
+          <div id="mmChatFeed" class="flex-1 overflow-y-auto custom-scroll space-y-1.5 py-2 text-xs"></div>
+          <form id="mmChatForm" class="flex gap-2 pt-2 border-t border-slate-800">
+            <input id="mmChatInput" type="text" maxlength="140" placeholder="Message squad..." class="flex-1 bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none rounded-xl px-3 py-1.5 text-xs text-white" />
+            <button type="submit" class="tactical-btn bg-amber-500 text-slate-950 font-bold rounded-xl px-3 py-1.5 text-xs">Send</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- LOCKER MODAL                                                          -->
+  <!-- ===================================================================== -->
+  <div id="lockerModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-sm overflow-y-auto">
+    <div class="w-full max-w-4xl tactical-panel tactical-gold-border rounded-3xl p-5 sm:p-6 my-auto max-h-[92vh] overflow-y-auto custom-scroll">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-800">
+        <div>
+          <h2 class="font-tactical text-2xl font-bold text-amber-400">OPERATOR LOCKER</h2>
+          <p class="text-xs text-slate-400">Choose your Attack and Defense operators, Primary/Secondary weapons, and Grenade 1 + Grenade 2 loadouts.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnLockerTabAtk" type="button" class="tactical-btn bg-amber-500 text-slate-950 font-extrabold rounded-xl px-4 py-2 text-xs sm:text-sm">
+            Attack
+          </button>
+          <button id="btnLockerTabDef" type="button" class="tactical-btn bg-slate-800 text-sky-300 border border-sky-400/40 font-bold rounded-xl px-4 py-2 text-xs sm:text-sm">
+            Defense
+          </button>
+          <button id="btnCloseLocker" type="button" class="tactical-btn bg-slate-800 text-slate-200 rounded-xl px-3.5 py-2 text-xs font-bold">
+            Done
+          </button>
+        </div>
+      </div>
+
+      <div id="lockerContent" class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SHOP MODAL                                                            -->
+  <!-- ===================================================================== -->
+  <div id="shopModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-sm overflow-y-auto">
+    <div class="w-full max-w-4xl tactical-panel tactical-gold-border rounded-3xl p-5 sm:p-6 my-auto max-h-[92vh] overflow-y-auto custom-scroll">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-800">
+        <div>
+          <h2 class="font-tactical text-2xl font-bold text-amber-400">REINFORCEMENTS &amp; FUTURE GEAR</h2>
+          <p class="text-xs text-slate-400">Siege Coins: <span id="shopCoinBalance" class="font-mono-code font-bold text-amber-300">500</span> Siege Coins</p>
+        </div>
+        <button id="btnCloseShop" type="button" class="tactical-btn bg-slate-800 text-slate-200 rounded-xl px-3.5 py-2 text-xs font-bold">
+          Close
+        </button>
+      </div>
+
+      <div id="shopItemsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 mt-4"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- AUTH / PROFILE MODAL                                                  -->
+  <!-- ===================================================================== -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm overflow-y-auto">
+    <div class="w-full max-w-md tactical-panel tactical-gold-border rounded-3xl p-6 my-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <h2 class="font-tactical text-xl font-bold text-amber-400">PILOT PROFILE &amp; AUTH</h2>
+        <button id="btnCloseAuth" type="button" class="tactical-btn bg-slate-800 rounded-xl px-3 py-1.5 text-xs font-bold">Close</button>
+      </div>
+
+      <div id="authLoggedInPanel" class="hidden mt-4 space-y-3">
+        <div class="bg-[#0b0e14] border border-slate-800 rounded-2xl p-4 text-xs font-mono-code space-y-1.5">
+          <div>Callsign: <strong id="profCallsign" class="text-amber-300"></strong></div>
+          <div>Email: <span id="profEmail" class="text-slate-300"></span></div>
+          <div>Level / XP: <span id="profLevelXp" class="text-emerald-400"></span></div>
+          <div>Siege Coins: <span id="profCoins" class="text-amber-300"></span></div>
+          <div>Match Record: <span id="profStats" class="text-slate-200"></span></div>
+        </div>
+        <button id="btnLogoutAccount" type="button" class="tactical-btn w-full bg-rose-950/80 border border-rose-500/40 text-rose-200 font-bold rounded-xl py-2.5 text-sm">
+          Sign Out
+        </button>
+      </div>
+
+      <div id="authFormsPanel" class="mt-4 space-y-3">
+        <div class="flex gap-2">
+          <button id="btnTabLogin" type="button" class="tactical-btn flex-1 bg-amber-500 text-slate-950 font-bold rounded-xl py-2 text-xs">Login</button>
+          <button id="btnTabRegister" type="button" class="tactical-btn flex-1 bg-slate-800 text-slate-200 font-bold rounded-xl py-2 text-xs">Register</button>
+        </div>
+
+        <form id="authForm" class="space-y-3">
+          <div id="registerUsernameGroup" class="hidden">
+            <label class="block text-xs font-mono-code text-slate-400 mb-1">UNIQUE USERNAME</label>
+            <input id="authUsernameInput" type="text" maxlength="18" placeholder="ApexStriker" class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none rounded-xl px-3.5 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-mono-code text-slate-400 mb-1">EMAIL</label>
+            <input id="authEmailInput" type="email" required placeholder="pilot@example.com" class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none rounded-xl px-3.5 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-mono-code text-slate-400 mb-1">PASSWORD</label>
+            <input id="authPasswordInput" type="password" required minlength="6" placeholder="••••••••" class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none rounded-xl px-3.5 py-2 text-sm text-white" />
+          </div>
+          <div id="authFeedbackBox" class="hidden rounded-xl px-3 py-2 text-xs font-mono-code"></div>
+          <button id="btnSubmitAuth" type="submit" class="tactical-btn w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold rounded-xl py-3 text-sm">
+            Sign In
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FRIENDS & CHAT MODAL                                                  -->
+  <!-- ===================================================================== -->
+  <div id="socialModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-sm overflow-y-auto">
+    <div class="w-full max-w-4xl tactical-panel tactical-gold-border rounded-3xl p-5 sm:p-6 my-auto max-h-[92vh] overflow-y-auto custom-scroll">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <h2 class="font-tactical text-2xl font-bold text-amber-400">FRIENDS &amp; TACTICAL COMMS</h2>
+        <button id="btnCloseSocial" type="button" class="tactical-btn bg-slate-800 rounded-xl px-3.5 py-2 text-xs font-bold">Close</button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4 mt-4">
+        <div class="md:col-span-7 space-y-3">
+          <form id="friendSearchForm" class="flex gap-2">
+            <input id="friendSearchInput" type="text" placeholder="Search player callsign..." class="flex-1 bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none rounded-xl px-3 py-2 text-xs sm:text-sm text-white" />
+            <button type="submit" class="tactical-btn bg-amber-500 text-slate-950 font-bold rounded-xl px-4 py-2 text-xs sm:text-sm">Add / Search</button>
+          </form>
+
+          <div class="bg-[#0b0e14] border border-slate-800 rounded-2xl p-3">
+            <div class="text-xs font-mono-code font-bold text-amber-300 mb-2">PENDING REQUESTS</div>
+            <div id="friendRequestsList" class="space-y-1.5 text-xs"></div>
+          </div>
+
+          <div class="bg-[#0b0e14] border border-slate-800 rounded-2xl p-3">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-mono-code font-bold text-amber-300">ACTIVE SQUAD &amp; INVITES</span>
+              <button id="btnCreateOrLeaveSquad" type="button" class="tactical-btn bg-amber-500/20 border border-amber-400/40 text-amber-300 rounded px-2 py-0.5 text-[11px] font-bold">New Squad</button>
+            </div>
+            <div id="squadPanelList" class="space-y-1.5 text-xs"></div>
+          </div>
+
+          <div class="bg-[#0b0e14] border border-slate-800 rounded-2xl p-3">
+            <div class="text-xs font-mono-code font-bold text-emerald-400 mb-2">FRIENDS LIST</div>
+            <div id="friendsRosterList" class="space-y-1.5 text-xs"></div>
+          </div>
+        </div>
+
+        <div class="md:col-span-5 bg-[#0b0e14] border border-slate-800 rounded-2xl p-3.5 flex flex-col h-80">
+          <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+            <span class="text-xs font-mono-code font-bold text-amber-300">REALTIME COMMS</span>
+            <select id="dmTargetSelect" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] font-mono-code text-slate-200">
+              <option value="GLOBAL">Global / Squad Channel</option>
+            </select>
+          </div>
+          <div id="socialChatFeed" class="flex-1 overflow-y-auto custom-scroll space-y-1.5 py-2 text-xs"></div>
+          <form id="socialChatForm" class="flex gap-2 pt-2 border-t border-slate-800">
+            <input id="socialChatInput" type="text" maxlength="160" placeholder="Send message..." class="flex-1 bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none rounded-xl px-3 py-1.5 text-xs text-white" />
+            <button type="submit" class="tactical-btn bg-amber-500 text-slate-950 font-bold rounded-xl px-3 py-1.5 text-xs">Send</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SETTINGS MODAL                                                        -->
+  <!-- ===================================================================== -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm overflow-y-auto">
+    <div class="w-full max-w-xl tactical-panel tactical-gold-border rounded-3xl p-6 my-auto max-h-[90vh] overflow-y-auto custom-scroll">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <h2 class="font-tactical text-xl font-bold text-amber-400">SETTINGS &amp; KEYBINDS</h2>
+        <button id="btnCloseSettings" type="button" class="tactical-btn bg-slate-800 rounded-xl px-3.5 py-1.5 text-xs font-bold">Close</button>
+      </div>
+
+      <div class="space-y-3 mt-4 text-xs sm:text-sm">
+        <div class="flex items-center justify-between bg-[#0b0e14] border border-slate-800 rounded-xl px-4 py-2.5">
+          <span>Tactical Audio (WebAudio SFX)</span>
+          <button id="btnToggleSfx" type="button" class="tactical-btn bg-amber-500 text-slate-950 font-mono-code font-bold rounded-lg px-3 py-1 text-xs">ON</button>
+        </div>
+
+        <div class="flex items-center justify-between bg-[#0b0e14] border border-slate-800 rounded-xl px-4 py-2.5">
+          <div>
+            <div>Game Music (5 Distinct Tracks)</div>
+            <div id="musicTrackLabel" class="text-[11px] font-mono-code text-amber-300">Track 1/5: Obsidian Breach</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btnNextMusicTrack" type="button" class="tactical-btn bg-slate-800 border border-amber-400/40 text-amber-300 font-mono-code font-bold rounded-lg px-2.5 py-1 text-xs">Next Track</button>
+            <button id="btnToggleMusic" type="button" class="tactical-btn bg-amber-500 text-slate-950 font-mono-code font-bold rounded-lg px-3 py-1 text-xs">ON</button>
+          </div>
+        </div>
+
+        <div id="allKeybindsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-[#0b0e14] border border-slate-800 rounded-xl p-3 font-mono-code text-xs"></div>
+
+        <div class="flex items-center justify-between pt-2">
+          <button id="btnResetKeybinds" type="button" class="tactical-btn bg-slate-800 border border-slate-600 text-slate-200 rounded-xl px-4 py-2 text-xs font-bold">
+            Reset Default Keys
+          </button>
+          <button id="btnSaveSettings" type="button" class="tactical-btn bg-amber-500 text-slate-950 font-extrabold rounded-xl px-5 py-2 text-xs">
+            Save Settings
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SUPABASE CONFIG, SQL SCHEMA & EDGE FUNCTION MODAL                     -->
+  <!-- ===================================================================== -->
+  <div id="backendModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-sm overflow-y-auto">
+    <div class="w-full max-w-3xl tactical-panel tactical-gold-border rounded-3xl p-5 sm:p-6 my-auto max-h-[92vh] overflow-y-auto custom-scroll">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div>
+          <h2 class="font-tactical text-xl font-bold text-amber-400">SUPABASE CONNECTION, SQL &amp; EDGE FUNCTION</h2>
+          <p class="text-xs text-slate-400">Uses only public URL + publishable/anon key in browser. Pre-wired defaults included so players don't type keys manually.</p>
+        </div>
+        <button id="btnCloseBackend" type="button" class="tactical-btn bg-slate-800 rounded-xl px-3.5 py-1.5 text-xs font-bold">Close</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
+        <div>
+          <label class="block text-xs font-mono-code text-slate-400 mb-1">SUPABASE PROJECT URL</label>
+          <input id="cfgSupaUrl" type="url" placeholder="https://xxxx.supabase.co" class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none rounded-xl px-3 py-2 text-xs font-mono-code text-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-mono-code text-slate-400 mb-1">SUPABASE PUBLISHABLE / ANON KEY</label>
+          <input id="cfgSupaKey" type="password" placeholder="eyJ... or sb_publishable_..." class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none rounded-xl px-3 py-2 text-xs font-mono-code text-white" />
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2 mt-3">
+        <button id="btnSaveBackendCfg" type="button" class="tactical-btn bg-amber-500 text-slate-950 font-extrabold rounded-xl px-4 py-2 text-xs">Save &amp; Connect</button>
+        <button id="btnClearBackendCfg" type="button" class="tactical-btn bg-slate-800 text-slate-300 rounded-xl px-4 py-2 text-xs font-bold">Clear Saved Override</button>
+        <button id="btnCopySqlScript" type="button" class="tactical-btn bg-slate-800 border border-amber-400/40 text-amber-300 rounded-xl px-4 py-2 text-xs font-bold">Copy supabase.sql</button>
+        <button id="btnCopyEdgeFn" type="button" class="tactical-btn bg-slate-800 border border-sky-400/40 text-sky-300 rounded-xl px-4 py-2 text-xs font-bold">Copy Edge Function</button>
+      </div>
+
+      <div class="mt-4">
+        <div class="text-xs font-mono-code font-bold text-amber-300 mb-1">POSTGRES SCHEMA &amp; RLS (supabase.sql)</div>
+        <pre id="sqlPreviewBlock" class="bg-slate-950 border border-slate-800 rounded-2xl p-3 text-[11px] font-mono-code text-slate-300 overflow-x-auto max-h-44 custom-scroll"></pre>
+      </div>
+
+      <div class="mt-4">
+        <div class="text-xs font-mono-code font-bold text-sky-300 mb-1">SERVER REWARD &amp; PURCHASE EDGE FUNCTION (Deno / Supabase)</div>
+        <pre id="edgeFnPreviewBlock" class="bg-slate-950 border border-slate-800 rounded-2xl p-3 text-[11px] font-mono-code text-slate-300 overflow-x-auto max-h-44 custom-scroll"></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- IN-GAME HUD OVERLAY                                                   -->
+  <!-- ===================================================================== -->
+  <div id="inGameHud" class="hidden fixed inset-0 z-20 pointer-events-none p-2.5 sm:p-4 flex flex-col justify-between">
+    <!-- Top HUD: Left 5 Gov Boxes (Red), Center Time/Phase + Score, Right 5 Insurgent Boxes (Blue) -->
+    <div class="w-full max-w-7xl mx-auto flex flex-col gap-2">
+      <div class="w-full flex items-center justify-between gap-2">
+        <!-- Left: Gov Forces 5 Boxes (Red) -->
+        <div class="pointer-events-auto tactical-panel rounded-2xl px-2.5 py-2 border border-red-500/50 bg-red-950/35 flex items-center gap-2">
+          <div class="text-[10px] font-mono-code font-bold text-red-300 pr-1 shrink-0">
+            GOV <span id="hudAtkScore">0</span>
+          </div>
+          <div id="hudGovRoster" class="flex items-center gap-1.5"></div>
+        </div>
+
+        <!-- Center: Time / Phase & Round -->
+        <div class="pointer-events-auto tactical-panel tactical-gold-border rounded-2xl px-4 py-2 text-center shrink-0">
+          <div id="hudPhaseLabel" class="text-[10px] font-mono-code font-bold tracking-wider text-amber-300">PREP &bull; R1</div>
+          <div id="hudClockText" class="font-mono-code text-lg sm:text-xl font-extrabold text-white leading-tight">0:45</div>
+        </div>
+
+        <!-- Right: Insurgents 5 Boxes (Blue) -->
+        <div class="pointer-events-auto tactical-panel rounded-2xl px-2.5 py-2 border border-blue-500/50 bg-blue-950/35 flex items-center gap-2">
+          <div id="hudInsRoster" class="flex items-center gap-1.5"></div>
+          <div class="text-[10px] font-mono-code font-bold text-blue-300 pl-1 shrink-0">
+            INS <span id="hudDefScore">0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2">
+        <div id="hudBombStatus" class="tactical-panel rounded-xl px-3 py-1 text-[11px] font-mono-code text-amber-300">
+          SITES A &amp; B READY
+        </div>
+        <div class="pointer-events-auto flex items-center gap-2">
+          <button id="btnToggleFloorView" type="button" class="tactical-btn tactical-panel rounded-xl px-3 py-1.5 text-xs font-mono-code font-bold text-amber-300">
+            Floor: <span id="hudFloorLabel">1F GROUND</span>
+          </button>
+          <button id="btnExitMatch" type="button" class="tactical-btn bg-rose-950/90 border border-rose-500/50 text-rose-200 rounded-xl px-3 py-1.5 text-xs font-bold">
+            Leave
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tactical minimap -->
+    <div id="minimapFrame" class="absolute right-3 bottom-28 sm:right-5 sm:bottom-32 pointer-events-none rounded-xl border border-slate-500/80 bg-slate-950/90 p-1.5 shadow-2xl">
+      <div class="text-[9px] font-mono-code font-bold tracking-widest text-slate-300 px-1 pb-1">TACTICAL MAP <span id="minimapFloor" class="text-amber-300">1F</span></div>
+      <canvas id="minimapCanvas" width="192" height="132" class="block rounded-md"></canvas>
+    </div>
+
+    <!-- Center Prompt Banner -->
+    <div id="hudCenterPrompt" class="hidden self-center tactical-panel tactical-gold-border rounded-xl px-4 py-1.5 text-xs font-mono-code font-bold text-amber-300">
+      Hold [F] to Plant Diffuser
+    </div>
+
+    <!-- Bottom HUD -->
+    <div class="w-full max-w-7xl mx-auto flex flex-wrap items-end justify-between gap-2">
+      <div class="pointer-events-auto tactical-panel rounded-2xl px-4 py-2.5 flex items-center gap-4">
+        <div>
+          <div class="text-[10px] font-mono-code text-slate-400 uppercase" id="hudOpTitle">SCOUT (GOV &bull; ATK)</div>
+          <div class="font-mono-code text-lg font-extrabold text-emerald-400"><span id="hudHpVal">75</span> HP</div>
+        </div>
+        <div class="border-l border-slate-800 pl-3 text-xs font-mono-code">
+          <div class="text-slate-400">Ability [SPACE]</div>
+          <div id="hudAbilityStatus" class="text-amber-300 font-bold">Drone Ready</div>
+        </div>
+      </div>
+
+      <div class="pointer-events-auto tactical-panel tactical-gold-border rounded-2xl px-4 py-2.5 flex items-center gap-4 font-mono-code">
+        <div class="flex gap-1.5 text-xs">
+          <span id="slot1Badge" class="px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-bold">[1] PRI</span>
+          <span id="slot2Badge" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300">[2] SEC</span>
+          <span id="slot3Badge" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300">[3] GAD</span>
+        </div>
+        <div class="border-l border-slate-800 pl-3 text-right">
+          <div id="hudWeaponName" class="text-xs text-amber-300 font-bold">SCAR AR</div>
+          <div id="hudAmmoText" class="text-base font-extrabold text-white">16 / 16</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Match Summary Modal -->
+  <div id="matchEndModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+    <div class="w-full max-w-md tactical-panel tactical-gold-border rounded-3xl p-6 text-center">
+      <div id="endResultBanner" class="font-tactical text-2xl sm:text-3xl font-bold text-amber-400">MATCH COMPLETE</div>
+      <p id="endReasonSub" class="text-xs sm:text-sm text-slate-400 mt-1"></p>
+
+      <div class="bg-[#0b0e14] border border-slate-800 rounded-2xl p-4 my-4 text-left text-xs font-mono-code space-y-1.5">
+        <div>MVP: <strong id="endMvpName" class="text-amber-300"></strong></div>
+        <div>Your Kills / Deaths: <span id="endKdText" class="text-white"></span></div>
+        <div>Siege Coins Earned: <strong id="endCoinsEarned" class="text-emerald-400">+0</strong></div>
+        <div>XP Earned: <strong id="endXpEarned" class="text-sky-300">+0</strong></div>
+      </div>
+
+      <button id="btnReturnMenuFromEnd" type="button" class="tactical-btn w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold rounded-xl py-3 text-sm">
+        Return to Main Menu
+      </button>
+    </div>
+  </div>
+
+    <script src="js/catalog.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/account.js"></script>
+    <script src="js/map.js"></script>
+    <script src="js/engine.js"></script>
+    <script src="js/ui.js"></script>
+</body>
+</html>
